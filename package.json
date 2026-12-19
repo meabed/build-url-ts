@@ -118,7 +118,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "publint": "^0.3.21",
-    "rollup": "^4.62.2",
+    "rollup": "^5.0.0",
     "rollup-plugin-dts": "^6.4.1",
     "rollup-plugin-esbuild": "^6.2.1",
     "semantic-release": "^25.0.5",
