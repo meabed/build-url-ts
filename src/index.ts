@@ -31,14 +31,7 @@
  * - Any other `object` is serialized with `JSON.stringify()`.
  */
 export type QueryParamValue =
-  | null
-  | undefined
-  | string
-  | number
-  | boolean
-  | (string | number | boolean | null | undefined)[]
-  | Date
-  | object;
+  null | undefined | string | number | boolean | (string | number | boolean | null | undefined)[] | Date | object;
 
 /** A map of query parameter names to {@link QueryParamValue}s. */
 export type IQueryParams = Record<string, QueryParamValue>;
