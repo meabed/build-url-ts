@@ -116,7 +116,7 @@
     "conventional-changelog-conventionalcommits": "^10.4.2",
     "esbuild": "^0.28.2",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "publint": "^0.3.25",
     "rollup": "^5.1.0",
     "rollup-plugin-esbuild": "^6.2.1",
