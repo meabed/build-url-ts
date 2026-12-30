@@ -1,6 +1,5 @@
 const { readFileSync } = require('fs');
 const esbuild = require('rollup-plugin-esbuild').default;
-const dts = require('rollup-plugin-dts').default;
 const resolve = require('@rollup/plugin-node-resolve');
 const commonjs = require('@rollup/plugin-commonjs');
 
@@ -18,6 +17,10 @@ const codePlugins = ({ minify = false } = {}) => [
   esbuild({ target: 'es2019', tsconfig: './tsconfig.json', sourceMap: true, minify }),
 ];
 
+// Declarations come from `tsc -p tsconfig.build.json` (see the build script),
+// copied to .d.mts and .d.cts so the "import" and "require" conditions each
+// resolve unambiguous types: TypeScript 7 has no JS compiler API for a rollup
+// declaration plugin.
 module.exports = [
   // ESM build — primary entry for bundlers, Node, Bun, Deno. Preserves named
   // exports so unused functions are dropped (with "sideEffects": false).
@@ -47,16 +50,5 @@ module.exports = [
     },
     external,
     plugins: codePlugins({ minify: true }),
-  },
-  // Type declarations — emitted to the three extensions the exports map needs
-  // so the "import" and "require" conditions each resolve unambiguous types.
-  {
-    input: 'src/index.ts',
-    output: [
-      { file: 'dist/index.d.ts', format: 'es' },
-      { file: 'dist/index.d.mts', format: 'es' },
-      { file: 'dist/index.d.cts', format: 'es' },
-    ],
-    plugins: [dts()],
   },
 ];

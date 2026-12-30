@@ -31,14 +31,7 @@
  * - Any other `object` is serialized with `JSON.stringify()`.
  */
 export type QueryParamValue =
-  | null
-  | undefined
-  | string
-  | number
-  | boolean
-  | (string | number | boolean | null | undefined)[]
-  | Date
-  | object;
+  null | undefined | string | number | boolean | (string | number | boolean | null | undefined)[] | Date | object;
 
 /** A map of query parameter names to {@link QueryParamValue}s. */
 export type IQueryParams = Record<string, QueryParamValue>;
@@ -251,13 +244,8 @@ export function buildHash(hash: string | number, lowerCase?: boolean): string {
   return lowerCase ? hashString.toLowerCase() : hashString;
 }
 
-/**
- * Splits an existing URL into its base, query parameters, and hash so new
- * options can be merged on top of what is already present.
- */
-function parseUrl(url: string): { baseUrl: string; queryParams: IQueryParams; hash: string } {
-  const queryParams: IQueryParams = {};
-
+/** Splits an existing URL into its base, raw query string, and hash. */
+function parseUrl(url: string): { baseUrl: string; query: string; hash: string } {
   // Split off the hash first; everything after the first '#' is the fragment.
   const hashIndex = url.indexOf('#');
   const hash = hashIndex === -1 ? '' : url.substring(hashIndex + 1);
@@ -265,25 +253,51 @@ function parseUrl(url: string): { baseUrl: string; queryParams: IQueryParams; ha
 
   // Then split off the query string at the first '?'.
   const queryIndex = withoutHash.indexOf('?');
-  if (queryIndex === -1) {
-    return { baseUrl: withoutHash, queryParams, hash };
+  return queryIndex === -1
+    ? { baseUrl: withoutHash, query: '', hash }
+    : { baseUrl: withoutHash.substring(0, queryIndex), query: withoutHash.substring(queryIndex + 1), hash };
+}
+
+/** Decodes the key of a raw `key=value` pair; a malformed escape is kept as written. */
+function decodeKey(pair: string): string {
+  const rawKey = pair.replace(/=.*/s, '');
+  try {
+    return decodeURIComponent(rawKey.replace(/\+/g, ' '));
+  } catch {
+    return rawKey;
   }
+}
 
-  const baseUrl = withoutHash.substring(0, queryIndex);
-  const queryString = withoutHash.substring(queryIndex + 1);
+/**
+ * Merges parameters into a raw query string. A supplied parameter replaces every
+ * existing one with its key, at the first one's position; the others stay as
+ * written, because decoding and encoding them again would change them.
+ */
+function mergeQuery(query: string, options?: IBuildUrlOptions): string {
+  const added = new Map(Object.entries(options?.queryParams ?? {}));
+  const replaced = new Set<string>();
+  // Plain `encodeURIComponent`, without the extra custom encoding.
+  const render = (params: IQueryParams): string =>
+    buildQueryString(params, options?.lowerCase, options?.disableCSV, false).substring(1);
 
-  for (const pair of queryString.split('&')) {
-    if (!pair) continue;
-    // Split on the first '=' only so values may themselves contain '='.
-    const eqIndex = pair.indexOf('=');
-    const rawKey = eqIndex === -1 ? pair : pair.substring(0, eqIndex);
-    const rawValue = eqIndex === -1 ? '' : pair.substring(eqIndex + 1);
-    if (rawKey) {
-      queryParams[decodeURIComponent(rawKey)] = rawValue ? decodeURIComponent(rawValue) : '';
+  const parts: string[] = [];
+  for (const pair of query.split('&')) {
+    // Skip empty pairs and pairs without a key.
+    if (!pair || pair.startsWith('=')) continue;
+    const key = decodeKey(pair);
+    if (!added.has(key)) {
+      parts.push(options?.lowerCase ? pair.toLowerCase() : pair);
+    } else if (!replaced.has(key)) {
+      replaced.add(key);
+      parts.push(render({ [key]: added.get(key) }));
     }
   }
+  for (const [key, value] of added) {
+    if (!replaced.has(key)) parts.push(render({ [key]: value }));
+  }
 
-  return { baseUrl, queryParams, hash };
+  const merged = parts.filter(Boolean).join('&');
+  return merged && `?${merged}`;
 }
 
 /**
@@ -331,11 +345,7 @@ function buildUrl(url?: string | null | IBuildUrlOptions, options?: IBuildUrlOpt
   }
 
   // 2. Query string — merge existing params with the supplied ones.
-  const allQueryParams = { ...parsed?.queryParams, ...buildOptions?.queryParams };
-  if (Object.keys(allQueryParams).length > 0) {
-    // Values are already decoded here, so skip the extra custom encoding pass.
-    result += buildQueryString(allQueryParams, buildOptions?.lowerCase, buildOptions?.disableCSV, false);
-  }
+  result += mergeQuery(parsed?.query ?? '', buildOptions);
 
   // 3. Hash — a supplied hash wins, otherwise keep the URL's existing one.
   const finalHash = buildOptions?.hash !== undefined ? buildOptions.hash : (parsed?.hash ?? '');

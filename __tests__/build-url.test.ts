@@ -891,6 +891,30 @@ describe('buildUrl', () => {
       buildUrl('http://example.com?token=a=b=c', {
         queryParams: { foo: 'bar' },
       })
-    ).toEqual('http://example.com?token=a%3Db%3Dc&foo=bar');
+    ).toEqual('http://example.com?token=a=b=c&foo=bar');
+  });
+
+  it('should keep existing parameters as written', () => {
+    expect(buildUrl('https://example.com/?tags=a&tags=b', { path: 'posts' })).toEqual(
+      'https://example.com/posts?tags=a&tags=b'
+    );
+    expect(buildUrl('https://example.com/?q=hello+world&flag', { queryParams: { page: 2 } })).toEqual(
+      'https://example.com/?q=hello+world&flag&page=2'
+    );
+    expect(buildUrl('https://example.com/?q=100%', { queryParams: { page: 2 } })).toEqual(
+      'https://example.com/?q=100%&page=2'
+    );
+  });
+
+  it('should replace every existing parameter that has a supplied key', () => {
+    expect(buildUrl('https://example.com/?a=1&b=2&a=3', { queryParams: { a: 9 } })).toEqual(
+      'https://example.com/?a=9&b=2'
+    );
+    expect(buildUrl('https://example.com/?my+key=1&my%20key=2', { queryParams: { 'my key': 9 } })).toEqual(
+      'https://example.com/?my%20key=9'
+    );
+    expect(buildUrl('https://example.com/?a=1&b=2', { queryParams: { a: undefined } })).toEqual(
+      'https://example.com/?b=2'
+    );
   });
 });
