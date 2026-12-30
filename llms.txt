@@ -1,0 +1,15 @@
+# build-url-ts
+
+> Small TypeScript library without dependencies that builds URLs from a base URL, path segments, query parameters and a hash. ESM and CommonJS. npm package: build-url-ts. Main export: buildUrl(baseUrl, options).
+
+Query keys and values are encoded; paths are not. Arrays are comma-separated unless `disableCSV` is set. `undefined` parameters are left out.
+
+## Docs
+
+- [Skill](https://raw.githubusercontent.com/meabed/build-url-ts/master/skills/build-url-ts/SKILL.md): options, array formats, and the rules that are easy to get wrong
+- [README](https://raw.githubusercontent.com/meabed/build-url-ts/master/README.md): full API reference and edge cases
+- [Source](https://raw.githubusercontent.com/meabed/build-url-ts/master/src/index.ts): one file, with the types
+
+## Examples
+
+- [Recipes](https://raw.githubusercontent.com/meabed/build-url-ts/master/examples/recipes.ts): runnable snippets for common tasks
