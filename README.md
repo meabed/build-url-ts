@@ -193,7 +193,7 @@ buildUrl('https://api.example.com', {
     ids: [1, 2, 3]
   }
 });
-// → https://api.example.com?ids=1,2,3
+// → https://api.example.com?ids=1%2C2%2C3
 
 // Arrays as repeated parameters
 buildUrl('https://api.example.com', {
@@ -339,6 +339,8 @@ buildUrl('https://api.example.com', {
 // → https://api.example.com?filter=%7B%22status%22%3A%22active%22%2C%22role%22%3A%22admin%22%7D
 ```
 
+More snippets that you can run are in [`examples/recipes.ts`](examples/recipes.ts).
+
 ## Advanced Usage
 
 ### Using Individual Functions
@@ -395,7 +397,7 @@ const options: IBuildUrlOptions = {
 
 ## URL Encoding
 
-All values are properly encoded for URLs:
+Query keys and values are encoded. Paths are used as given, so wrap user input in `encodeURIComponent()` before you put it in `path` or `paths`.
 
 ```typescript
 buildUrl('https://example.com', {
@@ -499,6 +501,10 @@ import { buildUrl } from 'build-url-ts';
 ```
 
 The API remains fully compatible, so you can simply replace the import.
+
+## Coding agents
+
+Install the skill, which teaches an agent how to use this library, with `npx skills add meabed/build-url-ts`, or point the agent at [llms.txt](https://raw.githubusercontent.com/meabed/build-url-ts/master/llms.txt).
 
 ## Contributing
 

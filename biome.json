@@ -51,6 +51,7 @@
     "includes": [
       "src/**/*.ts",
       "__tests__/**/*.ts",
+      "examples/**/*.ts",
       "!!**/node_modules",
       "!!**/dist",
       "!!**/build",
