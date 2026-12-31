@@ -286,6 +286,12 @@ describe('buildUrl', () => {
     ).toEqual('http://example.com/contact?foo=bar&bar=baz#about');
   });
 
+  it('preserves zero as a path segment and fragment', () => {
+    expect(buildUrl('https://example.com', { path: 0 })).toBe('https://example.com/0');
+    expect(buildUrl('https://example.com', { hash: 0 })).toBe('https://example.com#0');
+    expect(buildUrl('https://example.com#old', { path: 0, hash: 0 })).toBe('https://example.com/0#0');
+  });
+
   it('should append a path, query string and a fragment identifier when passed as options which is of number type', () => {
     expect(
       buildUrl('http://example.com', {

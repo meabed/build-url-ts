@@ -338,7 +338,7 @@ function buildUrl(url?: string | null | IBuildUrlOptions, options?: IBuildUrlOpt
   // 1. Path — the single `path` (applied first, for backward compatibility),
   //    then each segment of `paths`, in order.
   const segments: (string | number)[] = [];
-  if (buildOptions?.path) segments.push(buildOptions.path);
+  if (buildOptions?.path || buildOptions?.path === 0) segments.push(buildOptions.path);
   if (buildOptions?.paths) segments.push(...buildOptions.paths);
   for (const segment of segments) {
     result = appendPath(segment, result, buildOptions?.lowerCase);
@@ -349,7 +349,7 @@ function buildUrl(url?: string | null | IBuildUrlOptions, options?: IBuildUrlOpt
 
   // 3. Hash — a supplied hash wins, otherwise keep the URL's existing one.
   const finalHash = buildOptions?.hash !== undefined ? buildOptions.hash : (parsed?.hash ?? '');
-  if (finalHash) {
+  if (finalHash || finalHash === 0) {
     result += buildHash(finalHash, buildOptions?.lowerCase);
   }
 
